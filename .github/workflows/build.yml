@@ -1,6 +1,9 @@
 name: Xcode - Build
 
-on: 
+on:
+  push:
+    branches:
+      - zn-development
   workflow_dispatch:
     inputs: 
       release__nightly:
