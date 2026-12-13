@@ -11,6 +11,10 @@ on:
         type: boolean
         required: false
 
+concurrency:
+  group: zn-launcher-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Build using xcodebuild command
