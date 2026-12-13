@@ -30,6 +30,11 @@ assertValid(layout, keys: keys)
 layout.resizeWidget(photo.id, to: .medium)
 precondition(layout.pages[0][16] == photo.id)
 assertValid(layout, keys: keys)
+layout.resizeWidget(photo.id, to: .large)
+assertValid(layout, keys: keys)
+let largePage = layout.pages.firstIndex { $0.contains(photo.id) }!
+let largeSlot = layout.pages[largePage].firstIndex(of: photo.id)!
+precondition(layout.cells(for: photo.id, at: largeSlot).count == 16)
 layout.place(keys[5], on: 0, slot: 17) // drop an app onto the covered half of a widget
 assertValid(layout, keys: keys)
 layout.reconcile(keys, favorites: [])
@@ -39,6 +44,9 @@ layout.createFolder(name: "Games", app: keys[10])
 let folder = layout.folders.last!
 layout.put(keys[11], in: folder.id)
 layout.place(folder.id, on: 1, slot: 0)
+let worldClock = LiveBoardHomeLayout.Widget(kind: .worldClock, size: .large)
+layout.addWidget(worldClock, on: 1)
+assertValid(layout, keys: keys)
 let clock = LiveBoardHomeLayout.Widget(kind: .clock)
 layout.addWidget(clock, on: 1)
 layout.place(clock.id, on: 1, slot: 4)
