@@ -2,11 +2,11 @@ import SwiftUI
 
 /// Marketing version plus build revision, e.g. "4.0 (r43)", read from the packaged Info.plist.
 enum StrataVersion {
-    static var marketing: String { Bundle.main.object(forInfoDictionaryKey: "StrataMarketingVersion") as? String ?? "4.0" }
+    static var marketing: String { Bundle.main.object(forInfoDictionaryKey: "StrataMarketingVersion") as? String ?? "6.3" }
     static var revision: Int? { (Bundle.main.object(forInfoDictionaryKey: "StrataRevision") as? NSNumber)?.intValue }
     static var channel: String? { Bundle.main.object(forInfoDictionaryKey: "StrataBuildChannel") as? String }
     static var display: String { marketing + (revision.map { " (r\($0))" } ?? "") }
-    static var full: String { "Strata " + display + (channel.map { " · " + $0 } ?? "") }
+    static var full: String { "ZN’s Launcher V-" + display + (channel.map { " " + $0 } ?? " Astra") }
 }
 
 extension Notification.Name {
@@ -57,8 +57,8 @@ struct StrataSettingsApp: View {
             Entry(id: "runtime", title: "Runtime Manager", symbol: "shippingbox.fill", tint: .brown, section: "System", keywords: "runtime guests files backups restore containers hostjit") { if #available(iOS 16.0, *) { return AnyView(runtimeCenter) } else { return AnyView(Text("Requires iOS 16 or later.")) } },
             Entry(id: "refresh", title: "Refresh", symbol: "arrow.triangle.2.circlepath", tint: .cyan, section: "System", keywords: "refresh sidestore expiry certificate vpn shortcut automation") { AnyView(StrataAutoRefreshSettings()) },
             Entry(id: "identity", title: "Signing Identity", symbol: "signature", tint: .mint, section: "System", keywords: "signing identity certificate localsigner keychain") { if #available(iOS 16.0, *) { return AnyView(StrataIdentitySettings()) } else { return AnyView(Text("Requires iOS 16 or later.")) } },
-            Entry(id: "advanced", title: "Advanced (LiveContainer)", symbol: "gearshape.2", tint: .gray, section: "System", keywords: "advanced livecontainer settings multitask jit enabler data management") { AnyView(LCSettingsView()) },
-            Entry(id: "about", title: "About Strata", symbol: "info.circle", tint: .blue, section: "About", keywords: "about version credits github") { AnyView(StrataAboutView()) },
+            Entry(id: "advanced", title: "Certificate", symbol: "checkmark.seal", tint: .gray, section: "System", keywords: "certificate signing identity jitless") { AnyView(LCSettingsView()) },
+            Entry(id: "about", title: "About ZN’s Launcher", symbol: "info.circle", tint: .blue, section: "About", keywords: "about credits github") { AnyView(StrataAboutView()) },
         ]
     }
 
@@ -70,7 +70,7 @@ struct StrataSettingsApp: View {
         } catch { errorInfo = error.localizedDescription } } }, manage: { _ in openManagement() })
     }
 
-    private var quickTiles: [Entry] { ["jit", "memory", "storage", "refresh", "framegen", "switcher", "iphone", "runtime"].compactMap { id in entries.first { $0.id == id } } }
+    
     private var matches: [Entry] {
         let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return entries }
@@ -97,7 +97,7 @@ struct StrataSettingsApp: View {
                 HStack(spacing: 14) {
                     StrataSettingsIcon.image.resizable().frame(width: 56, height: 56).clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("Strata").font(.title2.weight(.semibold))
+                        Text("ZN’s Launcher").font(.title2.weight(.semibold))
                         Text(StrataVersion.display + (StrataVersion.channel.map { " · " + $0 } ?? "")).font(.subheadline).foregroundStyle(.secondary)
                             .accessibilityIdentifier("settings.version")
                     }
@@ -117,40 +117,22 @@ struct StrataSettingsApp: View {
     }
 
     @ViewBuilder private var mainSections: some View {
-        Section {
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                ForEach(quickTiles) { entry in tile(entry) }
-            }
-            .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
-        } header: { Text("Quick Settings") }
-        Section("Interface") {
-            actionRow("Choose Interface", symbol: "square.grid.3x3.fill", tint: .indigo, id: "settings.interface") { close(); openInterface() }
-            Toggle(isOn: Binding(get: { universalCategories }, set: { LiveBoardSharedCategories.setEnabled($0); universalCategories = $0 })) { row("Same categories everywhere", symbol: "tag.fill", tint: .orange) }
-            Toggle(isOn: $sounds) { row("Navigation sounds", symbol: "speaker.wave.2.fill", tint: .pink) }
-            link("switcher")
-        }
         Section("Apps") {
             actionRow("Manage Apps", symbol: "square.stack.3d.up", tint: .blue, id: "settings.manage") { openManagement() }
             link("iphone"); link("extensions"); link("sources"); link("tweaks")
         }
-        Section {
+        Section("Background") {
             Toggle(isOn: $seamlessSwitching) { row("Seamless app switching", symbol: "rectangle.stack.fill", tint: .indigo) }
-        } header: { Text("Multitasking") } footer: { Text("Each app runs in its own process, full screen. Switching returns to it where you left it instead of restarting it. Turn off for apps that misbehave; HostJIT, Classic Mode and Request Game Mode always run inside Strata.") }
-        Section {
             Toggle(isOn: $keepGuestAlive) { row("Keep running app alive", symbol: "moon.zzz.fill", tint: .teal) }
             Toggle(isOn: $resumeAfterSystemClose) { row("Reopen app after iOS closes it", symbol: "arrow.uturn.backward.circle.fill", tint: .green) }
-        } header: { Text("Background") } footer: { Text("Keep alive plays silent audio while you're in another app so the game isn't suspended. Uses more battery.") }
-        Section {
+        }
+        Section("Performance") {
             link("jit"); link("memory")
             Toggle(isOn: Binding(get: { memoryOverlay }, set: { memoryOverlay = $0; StrataMemoryOverlay.shared.apply() })) { row("Memory overlay", symbol: "gauge.with.needle", tint: .green) }
             link("framegen"); link("storage")
-        } header: { Text("Performance") } footer: { Text("The overlay shows memory used and the limit for Strata, each app and each helper (RAM donor) process, with peaks.") }
-        Section("System") { link("runtime"); link("refresh"); link("identity"); link("advanced") }
-        Section("About") {
-            link("about")
-            valueRow("Version", StrataVersion.full)
-            valueRow("Runtime", "LiveContainer nightly 9d6ea09")
         }
+        Section("System") { link("runtime"); link("refresh"); link("identity"); link("advanced") }
+        Section("About") { link("about") }
     }
 
     @ViewBuilder private func destination(_ id: String) -> some View {
