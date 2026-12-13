@@ -46,8 +46,9 @@ let before = layout
 let removedKeys = layout.pages[1].compactMap { $0 }
 let removed = layout.removePage(at: 1)
 precondition(layout.pages.count == before.pages.count - 1)
-precondition(layout.pages[0] == before.pages[0] && layout.dock == before.dock)
-precondition(layout.hidden.contains(keys[10]) && layout.hidden.contains(keys[11]))
+precondition(layout.dock == before.dock)
+precondition(!layout.hidden.contains(keys[10]) && !layout.hidden.contains(keys[11]))
+precondition(layout.pages.joined().compactMap { $0 }.contains(keys[10]) && layout.pages.joined().compactMap { $0 }.contains(keys[11]))
 precondition(!layout.folders.contains { $0.id == folder.id })
 for key in removedKeys where key.hasPrefix("widget:") { precondition(removed.contains { $0.id == key }) }
 layout.reconcile(keys, favorites: [])
@@ -59,8 +60,9 @@ precondition(layout == single)
 // Random moves/resizes/reconciliation must never lose an app or overlap occupied cells.
 var random = LiveBoardHomeLayout(); random.reconcile(keys, favorites: [])
 for kind in LiveBoardHomeLayout.Widget.Kind.allCases { random.addWidget(.init(kind: kind), on: 0) }
+if let first = random.widgets.first { random.resizeWidget(first.id, to: .large); assertValid(random, keys: keys) }
 for i in 0..<150 {
-    if i % 3 == 0, let w = random.widgets.first { random.resizeWidget(w.id, to: i % 2 == 0 ? .medium : .small) }
+    if i % 3 == 0, let w = random.widgets.first { random.resizeWidget(w.id, to: i % 3 == 0 ? .large : (i % 2 == 0 ? .medium : .small)) }
     else { random.place(keys[i % keys.count], on: (i / 11) % random.pages.count, slot: i % 24) }
     random.reconcile(keys, favorites: [])
     assertValid(random, keys: keys)
