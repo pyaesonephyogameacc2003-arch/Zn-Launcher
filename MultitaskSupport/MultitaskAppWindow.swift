@@ -157,6 +157,18 @@ struct MultitaskAppWindow: View {
                         DataManager.shared.model.pidCallback = nil
                     }
                 })
+                // A lower-screen upward swipe brings the existing launcher scene forward.
+                // Keep this simultaneous with the guest view so game controls still receive touches.
+                .simultaneousGesture(
+                    DragGesture(minimumDistance: 55, coordinateSpace: .local)
+                        .onEnded { value in
+                            let startsNearBottom = value.startLocation.y >= geometry.size.height - 110
+                            let isUpwardSwipe = value.translation.height <= -55
+                            let isMostlyVertical = abs(value.translation.width) < 100
+                            guard startsNearBottom, isUpwardSwipe, isMostlyVertical else { return }
+                            openWindow(id: "Main")
+                        }
+                )
                 .background(.black)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
