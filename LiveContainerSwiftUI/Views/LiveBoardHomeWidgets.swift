@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import ImageIO
+import Combine
 
 /// Widget photos are owned copies, not links into the user's Photos library.
 @MainActor final class LiveBoardWidgetPhotos: ObservableObject {
@@ -47,10 +48,10 @@ import ImageIO
 
 extension LiveBoardHomeLayout.Widget.Kind {
     var title: String {
-        switch self { case .photo: return "Photos"; case .clock: return "Clock"; case .calendar: return "Calendar"; case .battery: return "Batteries"; case .worldClock: return "World Clock" }
+        switch self { case .photo: return "Photos"; case .clock: return "Clock"; case .calendar: return "Calendar"; case .battery: return "Batteries"; case .worldClock: return "World Clock"; case .weather: return "Weather"; case .notes: return "Notes"; case .reminders: return "Reminders" }
     }
     var symbol: String {
-        switch self { case .photo: return "photo.on.rectangle"; case .clock: return "clock"; case .calendar: return "calendar"; case .battery: return "battery.100percent"; case .worldClock: return "globe" }
+        switch self { case .photo: return "photo.on.rectangle"; case .clock: return "clock"; case .calendar: return "calendar"; case .battery: return "battery.100percent"; case .worldClock: return "globe"; case .weather: return "cloud.sun.fill"; case .notes: return "note.text"; case .reminders: return "checklist" }
     }
 }
 
@@ -59,6 +60,25 @@ struct LiveBoardHomeWidgetCard: View {
     var photo: UIImage?
     @State private var batteryLevel: Float = -1
     @State private var batteryCharging = false
+    @State private var weatherTemperature: Double?
+    @State private var weatherCode: Int?
+    @State private var weatherUnavailable = false
+    @AppStorage private var completedReminderIndexes = "[]"
+
+    init(widget: LiveBoardHomeLayout.Widget, photo: UIImage?) {
+        self.widget = widget
+        self.photo = photo
+        _completedReminderIndexes = AppStorage(wrappedValue: "[]", "ZNWidgetReminders-" + widget.id, store: LCUtils.appGroupUserDefault)
+    }
+
+    private var reminderLines: [String] {
+        (widget.remindersText ?? "").components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }.prefix(5).map { $0 }
+    }
+    private var completedSet: Set<Int> {
+        Set((try? JSONDecoder().decode([Int].self, from: Data(completedReminderIndexes.utf8))) ?? [])
+    }
     var body: some View {
         TimelineView(.periodic(from: .now, by: 60)) { timeline in
             GeometryReader { geometry in
@@ -104,6 +124,47 @@ struct LiveBoardHomeWidgetCard: View {
                             worldClockRow("New York", zone: "America/New_York", date: timeline.date)
                             Spacer(minLength: 0)
                         }.padding(16)
+                    } else if widget.kind == .weather {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("YANGON").font(.system(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.65))
+                            Spacer(minLength: 0)
+                            HStack(alignment: .center, spacing: 10) {
+                                Image(systemName: weatherSymbol).font(.system(size: 34, weight: .light))
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(weatherTemperature.map { "\(Int($0.rounded()))°" } ?? (weatherUnavailable ? "Unavailable" : "—"))
+                                        .font(.system(size: 34, weight: .light, design: .rounded)).minimumScaleFactor(0.65)
+                                    Text(weatherSummary).font(.caption).foregroundStyle(.white.opacity(0.75)).lineLimit(1)
+                                }
+                            }
+                            Spacer(minLength: 0)
+                            Text("Live weather · Open-Meteo").font(.system(size: 9)).foregroundStyle(.white.opacity(0.5))
+                        }.padding(16)
+                    } else if widget.kind == .notes {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Label("NOTES", systemImage: "note.text").font(.system(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.7))
+                            Text((widget.noteText ?? "").isEmpty ? "Tap to add a note" : (widget.noteText ?? ""))
+                                .font(.system(size: 15, weight: .medium)).lineLimit(widget.size == .large ? 9 : 4)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        }.padding(16)
+                    } else if widget.kind == .reminders {
+                        VStack(alignment: .leading, spacing: 7) {
+                            Label("REMINDERS", systemImage: "checklist").font(.system(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.7))
+                            if reminderLines.isEmpty {
+                                Text("Tap to add reminders").font(.caption).foregroundStyle(.white.opacity(0.7))
+                            } else {
+                                ForEach(Array(reminderLines.enumerated()), id: \.offset) { index, item in
+                                    Button { toggleReminder(index) } label: {
+                                        HStack(spacing: 7) {
+                                            Image(systemName: completedSet.contains(index) ? "checkmark.circle.fill" : "circle")
+                                                .foregroundStyle(completedSet.contains(index) ? .green : .white.opacity(0.7))
+                                            Text(item).lineLimit(1).strikethrough(completedSet.contains(index)).foregroundStyle(.white)
+                                            Spacer(minLength: 0)
+                                        }.font(.system(size: 12, weight: .medium))
+                                    }.buttonStyle(.plain)
+                                }
+                            }
+                            Spacer(minLength: 0)
+                        }.padding(16)
                     } else {
                         battery
                     }
@@ -115,6 +176,10 @@ struct LiveBoardHomeWidgetCard: View {
         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .onAppear {
             if widget.kind == .battery { UIDevice.current.isBatteryMonitoringEnabled = true; refreshBattery() }
+            if widget.kind == .weather { Task { await refreshWeather() } }
+        }
+        .onReceive(Timer.publish(every: 900, on: .main, in: .common).autoconnect()) { _ in
+            if widget.kind == .weather { Task { await refreshWeather() } }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIDevice.batteryLevelDidChangeNotification)) { _ in refreshBattery() }
         .onReceive(NotificationCenter.default.publisher(for: UIDevice.batteryStateDidChangeNotification)) { _ in refreshBattery() }
@@ -148,6 +213,58 @@ struct LiveBoardHomeWidgetCard: View {
             Spacer()
             Text(formatter.string(from: date)).font(.system(size: 16, weight: .semibold, design: .rounded)).monospacedDigit()
         }
+    }
+    private var weatherSummary: String {
+        guard let code = weatherCode else { return weatherUnavailable ? "Weather unavailable" : "Loading weather" }
+        switch code {
+        case 0: return "Clear"
+        case 1, 2: return "Partly cloudy"
+        case 3: return "Overcast"
+        case 45, 48: return "Fog"
+        case 51...57: return "Drizzle"
+        case 61...67: return "Rain"
+        case 71...77: return "Snow"
+        case 80...82: return "Rain showers"
+        case 85, 86: return "Snow showers"
+        case 95...99: return "Thunderstorm"
+        default: return "Current conditions"
+        }
+    }
+    private var weatherSymbol: String {
+        guard let code = weatherCode else { return "cloud" }
+        switch code {
+        case 0: return "sun.max.fill"
+        case 1, 2: return "cloud.sun.fill"
+        case 3: return "cloud.fill"
+        case 45, 48: return "cloud.fog.fill"
+        case 51...67, 80...82: return "cloud.rain.fill"
+        case 71...77, 85, 86: return "cloud.snow.fill"
+        case 95...99: return "cloud.bolt.rain.fill"
+        default: return "cloud"
+        }
+    }
+    @MainActor private func refreshWeather() async {
+        guard let url = URL(string: "https://api.open-meteo.com/v1/forecast?latitude=16.8409&longitude=96.1735&current=temperature_2m,weather_code&timezone=Asia%2FYangon") else { return }
+        do {
+            let (data, _) = try await URLSession.shared.data(from: url)
+            guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let current = root["current"] as? [String: Any],
+                  let temperature = current["temperature_2m"] as? Double,
+                  let code = current["weather_code"] as? Int else {
+                weatherUnavailable = true
+                return
+            }
+            weatherTemperature = temperature
+            weatherCode = code
+            weatherUnavailable = false
+        } catch {
+            weatherUnavailable = true
+        }
+    }
+    private func toggleReminder(_ index: Int) {
+        var done = completedSet
+        if done.contains(index) { done.remove(index) } else { done.insert(index) }
+        completedReminderIndexes = (try? JSONEncoder().encode(done.sorted())).flatMap { String(data: $0, encoding: .utf8) } ?? "[]"
     }
     private func refreshBattery() {
         guard widget.kind == .battery else { return }
