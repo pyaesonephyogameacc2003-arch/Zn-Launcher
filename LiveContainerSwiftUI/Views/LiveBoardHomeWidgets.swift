@@ -72,7 +72,7 @@ struct LiveBoardHomeWidgetCard: View {
                     } else if widget.kind == .clock {
                         HStack(spacing: 14) {
                             analogClock(timeline.date).frame(width: min(geometry.size.height - 28, geometry.size.width - 28), height: min(geometry.size.height - 28, geometry.size.width - 28))
-                            if widget.size == .medium {
+                            if widget.size != .small {
                                 VStack(alignment: .leading, spacing: 5) {
                                     Text(timeline.date, style: .time).font(.system(size: 30, weight: .light, design: .rounded)).minimumScaleFactor(0.7)
                                     Text(timeline.date, format: .dateTime.weekday(.wide)).font(.subheadline).foregroundStyle(.white.opacity(0.7))
@@ -86,7 +86,7 @@ struct LiveBoardHomeWidgetCard: View {
                                 Text(timeline.date, format: .dateTime.day()).font(.system(size: 58, weight: .light, design: .rounded))
                                 Text(timeline.date, format: .dateTime.month(.wide)).font(.system(size: 14, weight: .medium))
                             }
-                            if widget.size == .medium {
+                            if widget.size != .small {
                                 Spacer(minLength: 16)
                                 VStack(alignment: .leading, spacing: 8) {
                                     Text(timeline.date, format: .dateTime.year()).font(.headline)
