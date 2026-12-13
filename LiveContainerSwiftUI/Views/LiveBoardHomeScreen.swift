@@ -809,7 +809,8 @@ struct LiveBoardHomeScreen: View {
                             }
                         }
                         if widget.kind == .notes {
-                            Section("Note") {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("Note").font(.headline)
                                 TextEditor(text: Binding(get: {
                                     layout.widgets.first { $0.id == id }?.noteText ?? ""
                                 }, set: { value in
@@ -820,7 +821,8 @@ struct LiveBoardHomeScreen: View {
                             }
                         }
                         if widget.kind == .reminders {
-                            Section("Checklist") {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("Checklist").font(.headline)
                                 TextEditor(text: Binding(get: {
                                     layout.widgets.first { $0.id == id }?.remindersText ?? ""
                                 }, set: { value in
