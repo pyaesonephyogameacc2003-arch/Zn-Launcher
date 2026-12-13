@@ -298,7 +298,7 @@ struct LiveBoardHomeScreen: View {
     private func homeWidget(_ widget: LiveBoardHomeLayout.Widget, cellWidth: CGFloat, pitch: CGFloat) -> some View {
         Button { configuringWidget = widget } label: {
             LiveBoardHomeWidgetCard(widget: widget, photo: widgetPhotos.image(widget.photo))
-                .frame(width: cellWidth * CGFloat(widget.size.columns) - 14, height: min(pitch * CGFloat(widget.size.rows) - 16, cellWidth * 2 - 14))
+                .frame(width: cellWidth * CGFloat(widget.size.columns) - 14, height: max(64, pitch * CGFloat(widget.size.rows) - 16))
         }.buttonStyle(.plain)
             .modifier(LiveBoardEditWobble(active: editing && !reduceMotion))
             .contextMenu {
@@ -309,6 +309,7 @@ struct LiveBoardHomeScreen: View {
                 Menu("Widget size") {
                     Button("Small · 2 × 2") { layout.resizeWidget(widget.id, to: .small) }
                     Button("Medium · 4 × 2") { layout.resizeWidget(widget.id, to: .medium) }
+                    Button("Large · 4 × 4") { layout.resizeWidget(widget.id, to: .large) }
                 }
                 Menu("Move to Page") {
                     ForEach(layout.pages.indices, id: \.self) { target in
@@ -791,6 +792,7 @@ struct LiveBoardHomeScreen: View {
                         Picker("Widget size", selection: Binding(get: { layout.widgets.first { $0.id == id }?.size ?? .small }, set: { layout.resizeWidget(id, to: $0) })) {
                             Text("Small · 2 × 2").tag(LiveBoardHomeLayout.Widget.Size.small)
                             Text("Medium · 4 × 2").tag(LiveBoardHomeLayout.Widget.Size.medium)
+                            Text("Large · 4 × 4").tag(LiveBoardHomeLayout.Widget.Size.large)
                         }.pickerStyle(.segmented).accessibilityIdentifier("home.widget.size")
                         Picker("Background", selection: Binding(get: { layout.widgets.first { $0.id == id }?.appearance ?? .gradient }, set: { value in
                             if let index = layout.widgets.firstIndex(where: { $0.id == id }) { layout.widgets[index].appearance = value }
@@ -821,6 +823,7 @@ struct LiveBoardHomeScreen: View {
                     Picker("Widget size", selection: $widgetSize) {
                         Text("Small · 2 × 2").tag(LiveBoardHomeLayout.Widget.Size.small)
                         Text("Medium · 4 × 2").tag(LiveBoardHomeLayout.Widget.Size.medium)
+                        Text("Large · 4 × 4").tag(LiveBoardHomeLayout.Widget.Size.large)
                     }.pickerStyle(.segmented)
                 }
                 Section("Background") {
