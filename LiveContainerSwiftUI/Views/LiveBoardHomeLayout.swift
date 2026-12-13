@@ -8,7 +8,7 @@ struct LiveBoardHomeLayout: Codable, Equatable {
         var apps: [String]
     }
     struct Widget: Codable, Identifiable, Equatable {
-        enum Kind: String, Codable, CaseIterable { case photo, clock, calendar, battery }
+        enum Kind: String, Codable, CaseIterable { case photo, clock, calendar, battery, worldClock }
         enum Size: String, Codable, CaseIterable {
             case small, medium, large
             var columns: Int { self == .small ? 2 : 4 }
