@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 @MainActor enum LiveBoardOrientation {
-    static var mask: UIInterfaceOrientationMask = .allButUpsideDown
+    static var mask: UIInterfaceOrientationMask = .portrait
     static var owner: UUID?
     static func apply(_ next: UIInterfaceOrientationMask, window: UIWindow?) {
         let changed = mask != next
@@ -17,7 +17,7 @@ import UIKit
     }
     static func setLandscape(_ enabled: Bool, window: UIWindow?) {
         owner = nil
-        apply(enabled ? .landscape : .allButUpsideDown, window: window)
+        apply(enabled ? .landscape : .portrait, window: window)
     }
 }
 
@@ -25,7 +25,7 @@ struct LiveBoardOrientationLock: UIViewRepresentable {
     let mask: UIInterfaceOrientationMask
     final class WindowObserver: UIView {
         let token = UUID()
-        var requestedMask: UIInterfaceOrientationMask = .allButUpsideDown
+        var requestedMask: UIInterfaceOrientationMask = .portrait
         var applied = false
         func apply() {
             guard window != nil else { return }
@@ -44,7 +44,7 @@ struct LiveBoardOrientationLock: UIViewRepresentable {
     static func dismantleUIView(_ view: WindowObserver, coordinator: ()) {
         guard LiveBoardOrientation.owner == view.token else { return }
         LiveBoardOrientation.owner = nil
-        LiveBoardOrientation.apply(.allButUpsideDown, window: view.window)
+        LiveBoardOrientation.apply(.portrait, window: view.window)
     }
 }
 struct LiveBoardLandscapeLock: View {
