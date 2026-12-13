@@ -128,7 +128,6 @@ struct LiveBoardHomeScreen: View {
                         Spacer()
                     }.padding(.top, 0)
                 }
-                if let name = expandedCategory { expandedCategoryView(name).zIndex(5) }
                 if searching { searchOverlay(height: geometry.size.height) }
                 if let id = openFolder, let folder = layout.folders.first(where: { $0.id == id }) {
                     folderOverlay(folder, width: geometry.size.width)
