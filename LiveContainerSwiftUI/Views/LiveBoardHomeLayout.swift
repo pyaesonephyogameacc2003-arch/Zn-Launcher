@@ -8,7 +8,7 @@ struct LiveBoardHomeLayout: Codable, Equatable {
         var apps: [String]
     }
     struct Widget: Codable, Identifiable, Equatable {
-        enum Kind: String, Codable, CaseIterable { case photo, clock, calendar, battery, worldClock }
+        enum Kind: String, Codable, CaseIterable { case photo, clock, calendar, battery, worldClock, weather, notes, reminders }
         enum Size: String, Codable, CaseIterable {
             case small, medium, large
             var columns: Int { self == .small ? 2 : 4 }
@@ -18,12 +18,15 @@ struct LiveBoardHomeLayout: Codable, Equatable {
         var kind: Kind
         var size: Size = .small
         var photo: String? = nil
+        var noteText: String? = nil
+        var remindersText: String? = nil
         enum Appearance: String, Codable, CaseIterable { case gradient, glass }
         var appearance: Appearance = .gradient
-        init(kind: Kind, size: Size = .small, photo: String? = nil, appearance: Appearance = .gradient) {
+        init(kind: Kind, size: Size = .small, photo: String? = nil, appearance: Appearance = .gradient, noteText: String? = nil, remindersText: String? = nil) {
             self.kind = kind; self.size = size; self.photo = photo; self.appearance = appearance
+            self.noteText = noteText; self.remindersText = remindersText
         }
-        enum CodingKeys: String, CodingKey { case id, kind, size, photo, appearance }
+        enum CodingKeys: String, CodingKey { case id, kind, size, photo, appearance, noteText, remindersText }
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             id = try c.decode(String.self, forKey: .id)
@@ -31,6 +34,8 @@ struct LiveBoardHomeLayout: Codable, Equatable {
             size = try c.decodeIfPresent(Size.self, forKey: .size) ?? .small
             photo = try c.decodeIfPresent(String.self, forKey: .photo)
             appearance = try c.decodeIfPresent(Appearance.self, forKey: .appearance) ?? .gradient
+            noteText = try c.decodeIfPresent(String.self, forKey: .noteText)
+            remindersText = try c.decodeIfPresent(String.self, forKey: .remindersText)
         }
     }
     static let capacity = 24
