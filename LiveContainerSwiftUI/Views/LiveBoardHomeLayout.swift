@@ -10,9 +10,9 @@ struct LiveBoardHomeLayout: Codable, Equatable {
     struct Widget: Codable, Identifiable, Equatable {
         enum Kind: String, Codable, CaseIterable { case photo, clock, calendar, battery }
         enum Size: String, Codable, CaseIterable {
-            case small, medium
+            case small, medium, large
             var columns: Int { self == .small ? 2 : 4 }
-            var rows: Int { 2 }
+            var rows: Int { self == .large ? 4 : 2 }
         }
         var id = "widget:" + UUID().uuidString
         var kind: Kind
@@ -152,17 +152,22 @@ struct LiveBoardHomeLayout: Codable, Equatable {
         place(id, on: page, slot: slot)
     }
     mutating func removeWidget(_ id: String) { removePlacement(id); widgets.removeAll { $0.id == id } }
-    /// Match Home Screen removal: apps return to the library, rather than being uninstalled.
+    /// Removing a Home page returns its apps to the remaining Home Screen pages.
     @discardableResult mutating func removePage(at page: Int) -> [Widget] {
         guard pages.count > 1, pages.indices.contains(page) else { return [] }
         let contents = pages.remove(at: page).compactMap { $0 }
         var removed: [Widget] = []
+        let destinationPage = min(page, pages.count - 1)
         for key in contents {
-            if let widget = widgets.first(where: { $0.id == key }) { removed.append(widget); removeWidget(key) }
-            else if let folder = folders.first(where: { $0.id == key }) {
+            if let widget = widgets.first(where: { $0.id == key }) {
+                removed.append(widget)
+                removeWidget(key)
+            } else if let folder = folders.first(where: { $0.id == key }) {
                 folders.removeAll { $0.id == key }
-                for app in folder.apps { hide(app) }
-            } else { hide(key) }
+                for app in folder.apps { place(app, on: destinationPage) }
+            } else {
+                place(key, on: destinationPage)
+            }
         }
         return removed
     }
