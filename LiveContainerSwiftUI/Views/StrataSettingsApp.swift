@@ -5,7 +5,7 @@ enum StrataVersion {
     static var marketing: String { Bundle.main.object(forInfoDictionaryKey: "StrataMarketingVersion") as? String ?? "6.3" }
     static var revision: Int? { (Bundle.main.object(forInfoDictionaryKey: "StrataRevision") as? NSNumber)?.intValue }
     static var channel: String? { Bundle.main.object(forInfoDictionaryKey: "StrataBuildChannel") as? String }
-    static var display: String { marketing + (revision.map { " (r\($0))" } ?? "") }
+    static var display: String { marketing }
     static var full: String { "ZN’s Launcher V-" + marketing + "Astra" }
 }
 
