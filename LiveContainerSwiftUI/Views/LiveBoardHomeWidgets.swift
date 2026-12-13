@@ -63,7 +63,7 @@ struct LiveBoardHomeWidgetCard: View {
     @State private var weatherTemperature: Double?
     @State private var weatherCode: Int?
     @State private var weatherUnavailable = false
-    @AppStorage private var completedReminderIndexes = "[]"
+    @AppStorage private var completedReminderIndexes: String
 
     init(widget: LiveBoardHomeLayout.Widget, photo: UIImage?) {
         self.widget = widget
@@ -157,7 +157,7 @@ struct LiveBoardHomeWidgetCard: View {
                                         HStack(spacing: 7) {
                                             Image(systemName: completedSet.contains(index) ? "checkmark.circle.fill" : "circle")
                                                 .foregroundStyle(completedSet.contains(index) ? .green : .white.opacity(0.7))
-                                            Text(item).lineLimit(1).strikethrough(completedSet.contains(index)).foregroundStyle(.white)
+                                            Text(item).lineLimit(1).foregroundStyle(.white).overlay(alignment: .center) { if completedSet.contains(index) { Rectangle().fill(.white.opacity(0.8)).frame(height: 1) } }
                                             Spacer(minLength: 0)
                                         }.font(.system(size: 12, weight: .medium))
                                     }.buttonStyle(.plain)
@@ -206,7 +206,7 @@ struct LiveBoardHomeWidgetCard: View {
     }
     private func worldClockRow(_ city: String, zone: String, date: Date) -> some View {
         let formatter = DateFormatter()
-        formatter.timeZone = TimeZone(identifier: zone) ?? .gmt
+        formatter.timeZone = TimeZone(identifier: zone) ?? (TimeZone(abbreviation: "GMT") ?? TimeZone.current)
         formatter.dateFormat = "h:mm a"
         return HStack {
             Text(city).font(.system(size: 14, weight: .medium))
