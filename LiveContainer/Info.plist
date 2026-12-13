@@ -9,7 +9,7 @@
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDisplayName</key>
-	<string>Strata</string>
+	<string>ZN’s Launcher</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
@@ -34,7 +34,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Strata</string>
+	<string>ZN’s Launcher</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -216,9 +216,9 @@
 	<key>SBAppUsesLocalNotifications</key>
 	<integer>1</integer>
 	<key>StrataBuildChannel</key>
-	<string>Release</string>
+	<string>Astra</string>
 	<key>StrataMarketingVersion</key>
-	<string>4.0</string>
+	<string>6.3</string>
 	<key>StrataRevision</key>
 	<integer>57</integer>
 	<key>UIApplicationSceneManifest</key>
