@@ -119,7 +119,6 @@ struct LiveBoardHomeScreen: View {
                                 Button("Add widget", systemImage: "plus.square") { addingWidget = true }
                                 Button("Manage pages", systemImage: "square.on.square") { managingPages = true }
                                 Button("Add page", systemImage: "plus") { addPage() }
-                                Button("App library", systemImage: "square.grid.2x2") { page = layout.pages.count + 1 }
                             } label: { Text("Edit").font(.system(size: 16, weight: .semibold)).padding(.horizontal, 18).padding(.vertical, 8) }
                             .liveBoardGlass(radius: 18)
                             Spacer()
@@ -442,7 +441,7 @@ struct LiveBoardHomeScreen: View {
     private func pagerPages(width: CGFloat, height: CGFloat) -> [AnyView] {
         [AnyView(controls)] + layout.pages.indices.map { index in
             AnyView(homePage(index, width: width, height: max(400, height - 126)))
-        } + [AnyView(appLibrary)]
+        }
     }
     private var pageControl: some View {
         HStack(spacing: 5) {
@@ -555,7 +554,6 @@ struct LiveBoardHomeScreen: View {
     private var controls: some View {
         StrataToolsPage(tools: [
             .init(id: "runtimes", title: "Runtime Manager", detail: "Guests · Files · Backups · Signing", symbol: "shippingbox.fill", action: { runtimeSetup = true }),
-            .init(id: "interface", title: "Interface", detail: "iOS Home Screen", symbol: "square.grid.3x3.fill", action: openInterface),
             .init(id: "refresh", title: "Automatic refresh", detail: toolsRefresh.enabled ? "Every \(toolsRefresh.days) days · SideStore" : "Schedule & refresh apps", symbol: "arrow.triangle.2.circlepath", action: { refreshSetup = true }),
             .init(id: "framegen", title: "Frame Generation", detail: "2× Metal · experimental", symbol: "square.3.layers.3d", action: { frameGenApp = nil; frameGenSetup = true }),
             .init(id: "sources", title: "lc.tabView.sources".loc, detail: secondaryInstance ? "Manage in primary instance" : "Discover & install", symbol: "books.vertical", disabled: secondaryInstance, action: { openTab(.sources) }),
@@ -742,7 +740,6 @@ struct LiveBoardHomeScreen: View {
                     VStack(alignment: .leading) { Text("Dim wallpaper"); Slider(value: $wallpaperDim, in: 0...0.7) }
                     Text("Imported photos and videos are saved in Files → On My iPhone → Strata → Artwork → Wallpapers. Live wallpapers loop silently; Reduce Motion pauses playback.").font(.caption).foregroundStyle(.secondary)
                 }
-                Section("App Switcher") { NavigationLink("Running and pinned apps") { StrataSwitcherSettings(apps: apps) } }
                 Section("Appearance") {
                     Toggle("Large icons", isOn: $largeIcons)
                     Toggle("Reduce motion", isOn: $customReduceMotion)
@@ -753,9 +750,7 @@ struct LiveBoardHomeScreen: View {
                     Button("Add Widget") { pendingHomeSheet = "widgets"; customizing = false }
                     Button("Manage Pages") { pendingHomeSheet = "pages"; customizing = false }
                     Button("Add Page") { addPage(); customizing = false; editing = true }
-                    Button("App Library") { customizing = false; page = layout.pages.count + 1 }
                     Button("App Management") { customizing = false; openManagement() }
-                    Button("Interface Options") { customizing = false; DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { openInterface() } }
                 }
                 Section { StrataCreditsButton(location: "wallpaper.about") }
             }
@@ -919,7 +914,7 @@ struct LiveBoardHomeScreen: View {
                                 .accessibilityLabel("Remove page \(index + 1)").accessibilityIdentifier("home.removePage.\(index)")
                         }.buttonStyle(.borderless)
                     }
-                } footer: { Text("Keep at least one Home page. Removing a page sends its apps to the App Library and removes its widgets.") }
+                } footer: { Text("Keep at least one Home page. Removing a page moves its apps back to the Home Screen and removes its widgets.") }
                 Button("Add Page", systemImage: "plus") { addPage() }.accessibilityIdentifier("home.addPage")
             }
             .navigationTitle("Home Pages").navigationBarTitleDisplayMode(.inline)
@@ -934,7 +929,7 @@ struct LiveBoardHomeScreen: View {
                     removingPage = nil
                 }
                 Button("Cancel", role: .cancel) { removingPage = nil }
-            } message: { _ in Text("Apps stay installed and can be added back from the App Library. Widgets on this page will be removed. Other interfaces are unchanged.") }
+            } message: { _ in Text("Apps stay installed. Widgets on this page will be removed.") }
         }.navigationViewStyle(.stack)
     }
     private func widgetConfiguration(_ id: String) -> some View {
