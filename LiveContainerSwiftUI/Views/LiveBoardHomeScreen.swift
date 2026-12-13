@@ -296,11 +296,18 @@ struct LiveBoardHomeScreen: View {
     }
 
     private func homeWidget(_ widget: LiveBoardHomeLayout.Widget, cellWidth: CGFloat, pitch: CGFloat) -> some View {
-        Button { configuringWidget = widget } label: {
-            LiveBoardHomeWidgetCard(widget: widget, photo: widgetPhotos.image(widget.photo))
-                .frame(width: cellWidth * CGFloat(widget.size.columns) - 14, height: max(64, pitch * CGFloat(widget.size.rows) - 16))
-        }.buttonStyle(.plain)
-            .modifier(LiveBoardEditWobble(active: editing && !reduceMotion))
+        Group {
+            if widget.kind == .reminders {
+                LiveBoardHomeWidgetCard(widget: widget, photo: widgetPhotos.image(widget.photo))
+                    .frame(width: cellWidth * CGFloat(widget.size.columns) - 14, height: max(64, pitch * CGFloat(widget.size.rows) - 16))
+            } else {
+                Button { configuringWidget = widget } label: {
+                    LiveBoardHomeWidgetCard(widget: widget, photo: widgetPhotos.image(widget.photo))
+                        .frame(width: cellWidth * CGFloat(widget.size.columns) - 14, height: max(64, pitch * CGFloat(widget.size.rows) - 16))
+                }.buttonStyle(.plain)
+            }
+        }
+        .modifier(LiveBoardEditWobble(active: editing && !reduceMotion))
             .contextMenu {
                 Button("Edit Widget", systemImage: "slider.horizontal.3") { configuringWidget = widget }
                 if widget.kind == .photo {
