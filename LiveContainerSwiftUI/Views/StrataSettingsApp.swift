@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Marketing version plus build revision, e.g. "4.0 (r43)", read from the packaged Info.plist.
+/// User-facing ZN’s Launcher version label.
 enum StrataVersion {
     static var marketing: String { Bundle.main.object(forInfoDictionaryKey: "StrataMarketingVersion") as? String ?? "6.3" }
     static var revision: Int? { (Bundle.main.object(forInfoDictionaryKey: "StrataRevision") as? NSNumber)?.intValue }
@@ -97,7 +97,7 @@ struct StrataSettingsApp: View {
                     StrataSettingsIcon.image.resizable().frame(width: 56, height: 56).clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
                     VStack(alignment: .leading, spacing: 3) {
                         Text("ZN’s Launcher").font(.title2.weight(.semibold))
-                        Text("V-" + StrataVersion.marketing + " Astra").font(.subheadline).foregroundStyle(.secondary)
+                        Text("V-" + StrataVersion.marketing + "Astra").font(.subheadline).foregroundStyle(.secondary)
                             .accessibilityIdentifier("settings.version")
                     }
                 }.padding(.vertical, 4)
