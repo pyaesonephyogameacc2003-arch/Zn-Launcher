@@ -14,6 +14,7 @@ on:
 concurrency:
   group: zn-launcher-build-${{ github.ref }}
   cancel-in-progress: true
+# Keep the newest zn-development source revision as the build candidate.
 
 jobs:
   build:
