@@ -808,6 +808,30 @@ struct LiveBoardHomeScreen: View {
                                 widgetPhotoID = id; pendingWidgetPhoto = true; configuringWidget = nil
                             }
                         }
+                        if widget.kind == .notes {
+                            Section("Note") {
+                                TextEditor(text: Binding(get: {
+                                    layout.widgets.first { $0.id == id }?.noteText ?? ""
+                                }, set: { value in
+                                    if let index = layout.widgets.firstIndex(where: { $0.id == id }) {
+                                        layout.widgets[index].noteText = value
+                                    }
+                                })).frame(minHeight: 120)
+                            }
+                        }
+                        if widget.kind == .reminders {
+                            Section("Checklist") {
+                                TextEditor(text: Binding(get: {
+                                    layout.widgets.first { $0.id == id }?.remindersText ?? ""
+                                }, set: { value in
+                                    if let index = layout.widgets.firstIndex(where: { $0.id == id }) {
+                                        layout.widgets[index].remindersText = value
+                                    }
+                                })).frame(minHeight: 140)
+                                Text("Put one reminder on each line. Tap an item on the Home Screen to mark it complete.")
+                                    .font(.footnote).foregroundStyle(.secondary)
+                            }
+                        }
                     }
                     Button("Remove Widget", role: .destructive) { removeHomeWidget(id); configuringWidget = nil }
                 }
@@ -843,7 +867,7 @@ struct LiveBoardHomeScreen: View {
                             Label(kind.title, systemImage: kind.symbol).font(.headline).padding(.vertical, 12)
                         }.accessibilityIdentifier("home.addWidget.\(kind.rawValue)")
                     }
-                } footer: { Text("Photo widgets keep a copy inside Strata. Clock, Calendar and Batteries show information from this device.") }
+                } footer: { Text("Weather shows live Yangon conditions. Notes and Reminders are saved privately in this app. Reminder items can be checked off on the Home Screen.") }
             }
             .navigationTitle("Add Widget").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { addingWidget = false } } }
