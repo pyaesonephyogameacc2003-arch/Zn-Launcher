@@ -234,6 +234,53 @@ struct LiveBoardHomeScreen: View {
         } message: { Text(wallpaperError ?? "") }
     }
 
+    private var pagesSheet: some View {
+        NavigationView {
+            List {
+                ForEach(Array(layout.pages.indices), id: \.self) { index in
+                    HStack {
+                        Button {
+                            page = index + 1
+                            managingPages = false
+                        } label: {
+                            HStack {
+                                Text("Page \(index + 1)")
+                                Spacer()
+                                if page == index + 1 { Image(systemName: "checkmark").foregroundColor(.accentColor) }
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        if layout.pages.count > 1 {
+                            Button(role: .destructive) {
+                                let removed = layout.removePage(at: index)
+                                for widget in removed { widgetPhotos.remove(widget.photo) }
+                                page = min(page, layout.pages.count)
+                            } label: {
+                                Image(systemName: "trash")
+                            }
+                            .buttonStyle(.borderless)
+                            .accessibilityLabel("Remove Page \(index + 1)")
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Manage Pages")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") { managingPages = false }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Add") {
+                        layout.pages.append(Array<String?>(repeating: nil, count: LiveBoardHomeLayout.capacity))
+                        page = layout.pages.count
+                    }
+                }
+            }
+        }
+    }
+
     private var background: some View { wallpaperSurface(animate: true) }
     private func wallpaperSurface(animate: Bool) -> some View {
         GeometryReader { geometry in
