@@ -47,10 +47,10 @@ import ImageIO
 
 extension LiveBoardHomeLayout.Widget.Kind {
     var title: String {
-        switch self { case .photo: return "Photos"; case .clock: return "Clock"; case .calendar: return "Calendar"; case .battery: return "Batteries" }
+        switch self { case .photo: return "Photos"; case .clock: return "Clock"; case .calendar: return "Calendar"; case .battery: return "Batteries"; case .worldClock: return "World Clock" }
     }
     var symbol: String {
-        switch self { case .photo: return "photo.on.rectangle"; case .clock: return "clock"; case .calendar: return "calendar"; case .battery: return "battery.100percent" }
+        switch self { case .photo: return "photo.on.rectangle"; case .clock: return "clock"; case .calendar: return "calendar"; case .battery: return "battery.100percent"; case .worldClock: return "globe" }
     }
 }
 
@@ -96,6 +96,14 @@ struct LiveBoardHomeWidgetCard: View {
                             }
                             Spacer(minLength: 0)
                         }.padding(18)
+                    } else if widget.kind == .worldClock {
+                        VStack(alignment: .leading, spacing: 9) {
+                            Text("WORLD CLOCK").font(.system(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.65))
+                            worldClockRow("Tokyo", zone: "Asia/Tokyo", date: timeline.date)
+                            worldClockRow("Yangon", zone: "Asia/Yangon", date: timeline.date)
+                            worldClockRow("New York", zone: "America/New_York", date: timeline.date)
+                            Spacer(minLength: 0)
+                        }.padding(16)
                     } else {
                         battery
                     }
@@ -129,6 +137,16 @@ struct LiveBoardHomeWidgetCard: View {
                 Capsule().fill(.black).frame(width: 3, height: radius * 0.66).offset(y: -radius * 0.33).rotationEffect(.degrees(minute * 6))
                 Circle().fill(.black).frame(width: 7, height: 7)
             }
+        }
+    }
+    private func worldClockRow(_ city: String, zone: String, date: Date) -> some View {
+        let formatter = DateFormatter()
+        formatter.timeZone = TimeZone(identifier: zone) ?? .gmt
+        formatter.dateFormat = "h:mm a"
+        return HStack {
+            Text(city).font(.system(size: 14, weight: .medium))
+            Spacer()
+            Text(formatter.string(from: date)).font(.system(size: 16, weight: .semibold, design: .rounded)).monospacedDigit()
         }
     }
     private func refreshBattery() {
