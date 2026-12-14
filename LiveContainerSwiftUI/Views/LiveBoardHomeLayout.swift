@@ -88,7 +88,7 @@ struct LiveBoardHomeLayout: Codable, Equatable {
         let known = Set(keys)
         var seen = Set<String>()
         hidden = hidden.filter { known.contains($0) && seen.insert($0).inserted }
-        dock = Array(dock.filter { known.contains($0) && seen.insert($0).inserted }.prefix(4))
+        dock = []
         for index in folders.indices { folders[index].apps = folders[index].apps.filter { known.contains($0) && seen.insert($0).inserted } }
         folders.removeAll { $0.apps.isEmpty }
         var unique = Set<String>()
@@ -97,10 +97,6 @@ struct LiveBoardHomeLayout: Codable, Equatable {
         let oldPages = pages.isEmpty ? [Array<String?>(repeating: nil, count: Self.capacity)] : pages
         pages = oldPages.map { _ in Array(repeating: nil, count: Self.capacity) }
         if !initialized && !keys.isEmpty {
-            var selected = Set<String>()
-            dock = Array(favorites.filter { known.contains($0) && selected.insert($0).inserted }.prefix(4))
-            if dock.isEmpty { dock = Array(keys.prefix(4)) }
-            seen.formUnion(dock)
             initialized = true
         }
         var pending: [(String, Int)] = []
