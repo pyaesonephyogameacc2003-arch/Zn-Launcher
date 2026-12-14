@@ -42,6 +42,8 @@
 		A15000000000000000000013 /* StosSign_Common in Frameworks */ = {isa = PBXBuildFile; productRef = A15000000000000000000023 /* StosSign_Common */; };
 		F6A100000000000000000003 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F6A100000000000000000005 /* UIKit.framework */; };
 		F6A100000000000000000004 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F6A100000000000000000006 /* QuartzCore.framework */; };
+		F6A100000000000000000007 /* MetalFGWarper.mm in Sources */ = {isa = PBXBuildFile; fileRef = F6A100000000000000000009 /* MetalFGWarper.mm */; };
+		F6A100000000000000000008 /* TouchTracker.mm in Sources */ = {isa = PBXBuildFile; fileRef = F6A10000000000000000000A /* TouchTracker.mm */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -165,6 +167,8 @@
 
 /* Begin PBXFileReference section */
 		F6A100000000000000000002 /* StrataFrameGen.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = FrameGeneration/StrataFrameGen.mm; sourceTree = "<group>"; };
+		F6A100000000000000000009 /* MetalFGWarper.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = Vendor/MetalFG/Source/MetalFGWarper.mm; sourceTree = "<group>"; };
+		F6A10000000000000000000A /* TouchTracker.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = Vendor/MetalFG/Source/TouchTracker.mm; sourceTree = "<group>"; };
 		A22000000000000000000002 /* StrataGuestControls.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = StrataGuestControls.m; sourceTree = "<group>"; };
 		A20000000000000000000002 /* StrataProcessMemory.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = StrataProcessMemory.m; sourceTree = "<group>"; };
 		A20000000000000000000003 /* StrataProcessMemory.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = StrataProcessMemory.h; sourceTree = "<group>"; };
@@ -474,6 +478,8 @@
 			isa = PBXGroup;
 			children = (
 				F6A100000000000000000002 /* StrataFrameGen.mm */,
+				F6A100000000000000000009 /* MetalFGWarper.mm */,
+				F6A10000000000000000000A /* TouchTracker.mm */,
 				E16D9BA02E1D48DE0068EB63 /* README.md */,
 				17B0F8452DE16FE4008110EA /* xcconfigs */,
 				E1292C242DCA4E6F0065E12D /* MultitaskSupport */,
@@ -1026,6 +1032,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				F6A100000000000000000001 /* StrataFrameGen.mm in Sources */,
+				F6A100000000000000000007 /* MetalFGWarper.mm in Sources */,
+				F6A100000000000000000008 /* TouchTracker.mm in Sources */,
 				E1292C132DCA46070065E12D /* main.c in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
