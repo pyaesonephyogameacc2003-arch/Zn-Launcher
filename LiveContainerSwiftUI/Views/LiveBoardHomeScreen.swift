@@ -102,11 +102,8 @@ struct LiveBoardHomeScreen: View {
                 ZStack(alignment: .bottom) {
                     StrataHomePager(pages: pagerPages(width: geometry.size.width, height: geometry.size.height), selection: $page, motion: pagerMotion, scrollingEnabled: openFolder == nil && expandedCategory == nil && !searching, reduceMotion: reduceMotion)
                         .blur(radius: openFolder == nil ? 0 : 18)
-                    StrataPagingDock(motion: pagerMotion, count: layout.pages.count, width: geometry.size.width,
-                        content: AnyView(VStack(spacing: 0) {
-                            pageControl.padding(.bottom, 18)
-                            dock(width: geometry.size.width).padding(.horizontal, 12).padding(.bottom, -22)
-                        }.blur(radius: openFolder == nil ? 0 : 18)))
+                    pageControl.padding(.bottom, 18)
+                        .blur(radius: openFolder == nil ? 0 : 18)
                 }
                 .blur(radius: searching ? 14 : 0)
                 .allowsHitTesting(!searching && expandedCategory == nil && openFolder == nil)
@@ -444,11 +441,6 @@ struct LiveBoardHomeScreen: View {
             if values.contains(key) { values.removeAll { $0 == key } } else { values.append(key) }
             if let data = try? JSONEncoder().encode(values), let string = String(data: data, encoding: .utf8) { favorites = string }
         }
-        if layout.dock.contains(key) {
-            Button("Remove from Dock", systemImage: "rectangle.bottomthird.inset.filled") { layout.place(key, on: max(0, page - 1)); reconcile() }
-        } else if layout.dock.count < 4 {
-            Button("Add to Dock", systemImage: "rectangle.bottomthird.inset.filled") { layout.putInDock(key); reconcile() }
-        }
         Menu("Move to Page", systemImage: "rectangle.on.rectangle") {
             ForEach(layout.pages.indices, id: \.self) { index in
                 Button("Page \(index + 1)") { layout.place(key, on: index); reconcile() }
@@ -472,24 +464,6 @@ struct LiveBoardHomeScreen: View {
         }
         Button("App Settings", systemImage: "gearshape") { searching = false; manage(app) }
         Button("Remove from Home Screen", systemImage: "minus.circle", role: .destructive) { layout.hide(key); reconcile() }
-    }
-
-    private func dock(width: CGFloat) -> some View {
-        HStack(spacing: 0) {
-            if layout.dock.isEmpty { Spacer() }
-            ForEach(layout.dock, id: \.self) { key in
-                homeItem(key, showLabel: false).frame(width: (width - 32) / 4)
-            }
-            if layout.dock.isEmpty { Spacer() }
-        }
-        .frame(height: 110)
-        .frame(maxWidth: .infinity)
-        .liveBoardGlass(radius: 34, interactive: false)
-        .onDrop(of: [UTType.text], isTargeted: nil) { providers in
-            guard layout.dock.count < 4 else { return false }
-            return acceptDrop(providers) { key in layout.putInDock(key); reconcile() }
-        }
-        .accessibilityIdentifier("home.dock")
     }
 
     private func pagerPages(width: CGFloat, height: CGFloat) -> [AnyView] {
