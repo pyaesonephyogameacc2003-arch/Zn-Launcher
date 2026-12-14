@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F6A10000000000000000000B /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F6A10000000000000000000D /* Metal.framework */; };
+		F6A10000000000000000000C /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F6A10000000000000000000E /* CoreGraphics.framework */; };
 		F6A100000000000000000001 /* StrataFrameGen.mm in Sources */ = {isa = PBXBuildFile; fileRef = F6A100000000000000000002 /* StrataFrameGen.mm */; };
 		A22000000000000000000001 /* StrataGuestControls.m in Sources */ = {isa = PBXBuildFile; fileRef = A22000000000000000000002 /* StrataGuestControls.m */; };
 		A20000000000000000000001 /* StrataProcessMemory.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* StrataProcessMemory.m */; };
@@ -166,6 +168,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		F6A10000000000000000000D /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
+		F6A10000000000000000000E /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
 		F6A100000000000000000002 /* StrataFrameGen.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = FrameGeneration/StrataFrameGen.mm; sourceTree = "<group>"; };
 		F6A100000000000000000009 /* MetalFGWarper.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = Vendor/MetalFG/Source/MetalFGWarper.mm; sourceTree = "<group>"; };
 		F6A10000000000000000000A /* TouchTracker.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = Vendor/MetalFG/Source/TouchTracker.mm; sourceTree = "<group>"; };
@@ -398,6 +402,8 @@
 			files = (
 				F6A100000000000000000003 /* UIKit.framework in Frameworks */,
 				F6A100000000000000000004 /* QuartzCore.framework in Frameworks */,
+				F6A10000000000000000000B /* Metal.framework in Frameworks */,
+				F6A10000000000000000000C /* CoreGraphics.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -466,6 +472,8 @@
 			children = (
 				F6A100000000000000000005 /* UIKit.framework */,
 				F6A100000000000000000006 /* QuartzCore.framework */,
+				F6A10000000000000000000D /* Metal.framework */,
+				F6A10000000000000000000E /* CoreGraphics.framework */,
 				E1946AD63041BFDD005CBEDD /* IOKit.framework */,
 				17554B712DA16988004C6D90 /* OpenSSL.xcframework */,
 				174140D52D9C176700F3F928 /* libarchive.tbd */,
